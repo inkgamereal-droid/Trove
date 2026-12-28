@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trove — Essential Web Utilities</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #F5F4F0;
+      --dot-color: rgba(17, 19, 21, 0.07);
+    }
+    html.dark {
+      --bg-canvas: #0C0D0F;
+      --dot-color: rgba(255, 255, 255, 0.06);
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 22px 22px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in {
+      animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #0F766E;
+    }
+    html.dark input[type="range"] {
+      accent-color: #14B8A6;
+    }
+  </style>
+</head>
+<body class="text-stone-900 dark:text-stone-100 min-h-screen flex flex-col transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Floating Pill Navigation -->
+  <div class="sticky top-0 z-30 pt-3 px-4 pointer-events-none">
+    <header class="max-w-5xl mx-auto pointer-events-auto bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl border border-stone-200/90 dark:border-zinc-800 rounded-full px-3 sm:px-4 py-2 shadow-sm flex items-center justify-between gap-3">
+      <button id="brandBtn" class="flex items-center gap-2.5 pl-1 text-left group focus:outline-none">
+        <span class="w-8 h-8 rounded-full bg-stone-900 dark:bg-stone-100 text-stone-50 dark:text-stone-950 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+          <svg viewBox="0 0 32 32" class="w-4 h-4" fill="none" aria-hidden="true">
+            <rect x="6" y="6" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2.2" />
+            <polygon points="16,9.5 22.5,16 16,22.5 9.5,16" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="font-display font-bold text-base tracking-tight">Trove</span>
+      </button>
+
+      <div class="flex items-center gap-1.5">
+        <button id="homeBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+          <span>Index</span>
+        </button>
+        <button id="themeToggle" aria-label="Toggle dark mode" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition">
+          <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
+          <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden"></i>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <main class="max-w-5xl w-full mx-auto px-4 pt-8 pb-16 flex-1">
+
+    <!-- HOME / INDEX VIEW -->
+    <section id="homeView" class="fade-in">
+      <!-- Editorial Masthead -->
+      <div class="mb-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-[11px] font-mono font-medium text-stone-500 dark:text-stone-400 mb-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400"></span>
+            <span>20 UTILITIES · LOCAL IN BROWSER</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-stone-950 dark:text-stone-50">
+            Precision tools for daily work.
+          </h1>
+          <p class="text-stone-600 dark:text-stone-400 text-sm sm:text-base mt-3 leading-relaxed">
+            Finance, documents, images, and text—fast, private, and built to stay out of your way.
+          </p>
+        </div>
+
+        <!-- Tactile Command Search -->
+        <div class="w-full lg:w-80 shrink-0">
+          <div class="relative group">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none group-focus-within:text-teal-600 dark:group-focus-within:text-teal-400 transition"></i>
+            <input
+              id="toolSearch"
+              type="text"
+              placeholder="Find a tool..."
+              class="w-full pl-11 pr-10 py-3 rounded-full text-sm bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 dark:focus:border-teal-400 transition"
+            />
+            <button id="clearSearchBtn" aria-label="Clear search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-stone-400 hover:text-stone-700 dark:hover:text-stone-200">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segmented Category Rail -->
+      <div class="mb-6 border-b border-stone-200/80 dark:border-zinc-800/80 pb-3">
+        <div id="categoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <!-- Architectural Tool Grid -->
+      <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      <div id="noToolsMsg" class="hidden text-center py-14 text-stone-500 dark:text-stone-400 text-sm">
+        No utilities match your search.
+      </div>
+    </section>
+
+    <!-- ACTIVE TOOL WORKSPACE -->
+    <section id="toolView" class="hidden fade-in">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <button id="backBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 hover:border-stone-400 dark:hover:border-zinc-600 transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>All Tools</span>
+        </button>
+        <div id="toolCategoryBadge" class="text-[11px] font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-stone-500 dark:text-stone-400"></div>
+      </div>
+
+      <div class="bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 rounded-[26px] shadow-sm p-5 sm:p-7">
+        <div class="flex items-start gap-3.5 mb-6 pb-5 border-b border-stone-100 dark:border-zinc-800">
+          <div id="activeToolIconWrap" class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"></div>
+          <div>
+            <h2 id="activeToolTitle" class="font-display text-xl sm:text-2xl font-bold leading-tight tracking-tight"></h2>
+            <p id="activeToolDesc" class="text-sm text-stone-500 dark:text-stone-400 mt-0.5"></p>
+          </div>
+        </div>
+        <div id="toolContainer"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Architectural Footer with Geometric Shapes Copyright Mark -->
+  <footer class="border-t border-stone-200/80 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-950/60 backdrop-blur-sm">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500 dark:text-stone-400">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-stone-900 dark:text-stone-100" title="Trove Geometric Copyright Mark">
+          <svg viewBox="0 0 36 36" class="w-5 h-5" fill="none" aria-label="Geometric copyright symbol">
+            <circle cx="18" cy="18" r="14.5" stroke="currentColor" stroke-width="1.6" />
+            <polygon points="18,6 30,18 18,30 6,18" stroke="currentColor" stroke-width="1.4" />
+            <polygon points="18,12 23.5,21.5 12.5,21.5" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="font-display font-semibold text-stone-800 dark:text-stone-200 tracking-tight">2026 Trove</span>
+        <span class="text-stone-300 dark:text-zinc-700">/</span>
+        <span>All rights reserved</span>
+      </div>
+      <div class="flex items-center gap-2.5 font-mono text-[11px] text-stone-400 dark:text-zinc-500">
+        <svg viewBox="0 0 48 12" class="w-12 h-3 text-teal-600/80 dark:text-teal-400/80" fill="none" aria-hidden="true">
+          <circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.3" />
+          <rect x="20" y="2" width="8" height="8" transform="rotate(45 24 6)" stroke="currentColor" stroke-width="1.3" />
+          <polygon points="41,1.5 46,10.5 36,10.5" stroke="currentColor" stroke-width="1.3" />
+        </svg>
+        <span>CLIENT-SIDE ONLY</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-stone-900 dark:bg-stone-100 text-stone-50 dark:text-stone-950 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2">
+    <i data-lucide="check" class="w-3.5 h-3.5 text-teal-400 dark:text-teal-600"></i>
+    <span id="toastText">Copied</span>
+  </div>
+
+  <script>
+    // -------- Safe LocalStorage Helpers --------
+    const storage = {
+      get(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? JSON.parse(val) : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {}
+      }
+    };
+
+    // -------- Toast & Clipboard --------
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const txt = document.getElementById('toastText');
+      txt.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function copyText(text, label = 'Copied to clipboard') {
+      if (!text) {
+        showToast('Nothing to copy');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch {
+        showToast('Select text manually to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function formatINR(num) {
+      if (!isFinite(num)) return '₹0';
+      return '₹' + Number(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    // -------- Theme --------
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('themeIconMoon').classList.toggle('hidden', dark);
+      document.getElementById('themeIconSun').classList.toggle('hidden', !dark);
+      storage.set('trove_theme', dark ? 'dark' : 'light');
+    }
+
+    const savedTheme = storage.get('trove_theme', 'light');
+    applyTheme(savedTheme === 'dark');
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    // -------- Tool Registry (20 Utilities) --------
+    const CATEGORIES = [
+      'All',
+      'Finance',
+      'Image & Docs',
+      'Text & Creator',
+      'Date & Time',
+      'Units & Dev'
+    ];
+
+    const ICON_BADGE = 'bg-stone-100 text-stone-800 dark:bg-zinc-800 dark:text-stone-200 border border-stone-200/80 dark:border-zinc-700/80';
+
+    const TOOLS = [
+      {
+        id: 'examphoto',
+        title: 'Exam Photo & Sign Resizer',
+        category: 'Image & Docs',
+        desc: 'Resize passport photos or signatures to exact pixels and strict KB caps.',
+        icon: 'scan-face',
+        keywords: 'exam photo signature resize kb 20kb 50kb ssc upsc bpsc passport form'
+      },
+      {
+        id: 'img2pdf',
+        title: 'Multi-Image to PDF',
+        category: 'Image & Docs',
+        desc: 'Combine multiple photos, notes, or IDs into a single clean PDF.',
+        icon: 'file-text',
+        keywords: 'image to pdf jpg png photos merge scan document notes converter'
+      },
+      {
+        id: 'numwords',
+        title: 'Cheque & Number to Words',
+        category: 'Finance',
+        desc: 'Convert figures into Indian Lakh/Crore cheque wording and International words.',
+        icon: 'banknote',
+        keywords: 'number to words cheque check rupees lakh crore indian international amount'
+      },
+      {
+        id: 'billsplit',
+        title: 'Group Bill Settler',
+        category: 'Finance',
+        desc: 'Log who paid what and calculate the minimum transfers to settle up.',
+        icon: 'users',
+        keywords: 'split bill trip expense friends settle who owes group share'
+      },
+      {
+        id: 'emi',
+        title: 'EMI Calculator',
+        category: 'Finance',
+        desc: 'Monthly loan installment, interest share, and total payable breakdown.',
+        icon: 'landmark',
+        keywords: 'loan emi interest bank finance home car personal'
+      },
+      {
+        id: 'gst',
+        title: 'GST Calculator',
+        category: 'Finance',
+        desc: 'Add or remove GST with 5%, 12%, 18%, and 28% slabs plus CGST/SGST split.',
+        icon: 'receipt',
+        keywords: 'gst tax bill invoice inclusive exclusive india'
+      },
+      {
+        id: 'percentage',
+        title: 'Percentage & Discount',
+        category: 'Finance',
+        desc: 'Quick X% of Y, sale savings, final price, and percentage change.',
+        icon: 'percent',
+        keywords: 'percent discount sale price math increase decrease'
+      },
+      {
+        id: 'imgcompress',
+        title: 'Image Compressor',
+        category: 'Image & Docs',
+        desc: 'Reduce image file size and width locally without uploading files.',
+        icon: 'image-down',
+        keywords: 'image compress resize kb mb jpg photo shrink'
+      },
+      {
+        id: 'wadirect',
+        title: 'WhatsApp Direct Link',
+        category: 'Text & Creator',
+        desc: 'Message any number without saving it, or generate a pre-filled wa.me link.',
+        icon: 'message-circle',
+        keywords: 'whatsapp direct chat unsaved number link wa.me business message'
+      },
+      {
+        id: 'textdiff',
+        title: 'Text Compare (Diff)',
+        category: 'Text & Creator',
+        desc: 'Compare two text drafts line-by-line and highlight additions or removals.',
+        icon: 'git-compare',
+        keywords: 'diff compare text script changes difference highlight check'
+      },
+      {
+        id: 'wordcounter',
+        title: 'Word & Script Counter',
+        category: 'Text & Creator',
+        desc: 'Live word, character, sentence counts with reading and speaking time.',
+        icon: 'align-left',
+        keywords: 'word character count script speaking time essay'
+      },
+      {
+        id: 'caseconv',
+        title: 'Case & Text Cleaner',
+        category: 'Text & Creator',
+        desc: 'Switch UPPER, lower, Title, Sentence case or strip extra whitespace.',
+        icon: 'type',
+        keywords: 'case uppercase lowercase title clean spaces text'
+      },
+      {
+        id: 'ytchapters',
+        title: 'YouTube Chapter Builder',
+        category: 'Text & Creator',
+        desc: 'Format timestamps into validated, copy-ready YouTube chapter lists.',
+        icon: 'list-video',
+        keywords: 'youtube chapter timestamp description creator video'
+      },
+      {
+        id: 'age',
+        title: 'Age Calculator',
+        category: 'Date & Time',
+        desc: 'Exact age in years, months, days, total days lived, and next birthday.',
+        icon: 'cake',
+        keywords: 'age dob birthday years months days'
+      },
+      {
+        id: 'days',
+        title: 'Days Between Dates',
+        category: 'Date & Time',
+        desc: 'Count exact days, weeks, and months between any two calendar dates.',
+        icon: 'calendar-range',
+        keywords: 'date diff countdown exam days weeks months'
+      },
+      {
+        id: 'pomodoro',
+        title: 'Focus Timer',
+        category: 'Date & Time',
+        desc: 'Distraction-free study timer with Focus, Short Break, and Long Break.',
+        icon: 'timer',
+        keywords: 'timer pomodoro study focus clock alarm break'
+      },
+      {
+        id: 'checklist',
+        title: 'Checklist & Notes',
+        category: 'Image & Docs',
+        desc: 'Daily tasks and quick scratchpad saved automatically on your device.',
+        icon: 'check-square',
+        keywords: 'todo task list notes checklist scratchpad save'
+      },
+      {
+        id: 'units',
+        title: 'Unit Converter',
+        category: 'Units & Dev',
+        desc: 'Convert length, weight, area, data storage, and temperature units.',
+        icon: 'arrow-left-right',
+        keywords: 'unit convert km meter kg gram celsius fahrenheit gb mb'
+      },
+      {
+        id: 'password',
+        title: 'Password Generator',
+        category: 'Units & Dev',
+        desc: 'Generate cryptographically random passwords with live strength readout.',
+        icon: 'key-round',
+        keywords: 'password random strong security safe generator'
+      },
+      {
+        id: 'encoder',
+        title: 'Base64 & URL Encoder',
+        category: 'Units & Dev',
+        desc: 'Encode and decode Base64 strings or URL text right in your browser.',
+        icon: 'code-2',
+        keywords: 'base64 url encode decode dev string'
+      }
+    ];
+
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let pomodoroInterval = null;
+
+    // -------- Navigation & Index Rendering --------
+    function renderCategoryChips() {
+      const wrap = document.getElementById('categoryChips');
+      wrap.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `<button data-cat="${escapeHtml(cat)}" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition ${
+          active
+            ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-950 shadow-sm'
+            : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-zinc-800/80'
+        }">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderCategoryChips();
+          renderToolsGrid();
+        });
+      });
+    }
+
+    function renderToolsGrid() {
+      const grid = document.getElementById('toolsGrid');
+      const noMsg = document.getElementById('noToolsMsg');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = TOOLS.filter(t => {
+        const matchCat = activeCategory === 'All' || t.category === activeCategory;
+        const matchQ = !q ||
+          t.title.toLowerCase().includes(q) ||
+          t.desc.toLowerCase().includes(q) ||
+          t.category.toLowerCase().includes(q) ||
+          t.keywords.includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        noMsg.classList.remove('hidden');
+        return;
+      }
+      noMsg.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((t, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        return `
+        <button data-tool="${t.id}" class="text-left group bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 rounded-[22px] p-5 hover:border-stone-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 flex flex-col h-full">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="w-10 h-10 rounded-2xl ${ICON_BADGE} flex items-center justify-center shrink-0 group-hover:bg-stone-900 group-hover:text-white dark:group-hover:bg-stone-100 dark:group-hover:text-stone-950 transition-colors">
+              <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[11px] text-stone-400 dark:text-zinc-500">${num}</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-300 dark:text-zinc-700 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"></i>
+            </div>
+          </div>
+          <div class="font-display font-bold text-[15px] text-stone-900 dark:text-stone-100 tracking-tight">${escapeHtml(t.title)}</div>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-1.5 leading-relaxed flex-1">${escapeHtml(t.desc)}</p>
+          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-zinc-800/80 flex items-center justify-between text-[11px] font-mono text-stone-400 dark:text-zinc-500">
+            <span>${escapeHtml(t.category)}</span>
+          </div>
+        </button>`;
+      }).join('');
+
+      grid.querySelectorAll('button[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => openTool(btn.dataset.tool));
+      });
+      lucide.createIcons();
+    }
+
+    function showHome() {
+      if (pomodoroInterval) {
+        clearInterval(pomodoroInterval);
+        pomodoroInterval = null;
+      }
+      document.getElementById('toolView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openTool(toolId) {
+      const tool = TOOLS.find(t => t.id === toolId);
+      if (!tool) return;
+      if (pomodoroInterval) {
+        clearInterval(pomodoroInterval);
+        pomodoroInterval = null;
+      }
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('toolView').classList.remove('hidden');
+      document.getElementById('toolCategoryBadge').textContent = tool.category;
+      document.getElementById('activeToolTitle').textContent = tool.title;
+      document.getElementById('activeToolDesc').textContent = tool.desc;
+      const iconWrap = document.getElementById('activeToolIconWrap');
+      iconWrap.className = `w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${ICON_BADGE}`;
+      iconWrap.innerHTML = `<i data-lucide="${tool.icon}" class="w-5 h-5"></i>`;
+
+      const container = document.getElementById('toolContainer');
+      const renderer = RENDERERS[toolId];
+      if (renderer) renderer(container);
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('brandBtn').addEventListener('click', showHome);
+    document.getElementById('homeBtn').addEventListener('click', showHome);
+    document.getElementById('backBtn').addEventListener('click', showHome);
+
+    const searchInput = document.getElementById('toolSearch');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderToolsGrid();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderToolsGrid();
+    });
+
+    // -------- Shared Control Classes --------
+    const INPUT_CLS = 'w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800/80 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 dark:focus:border-teal-400';
+    const BTN_PRIMARY = 'px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-stone-50 dark:text-stone-950 text-sm font-semibold transition inline-flex items-center justify-center gap-1.5';
+    const BTN_SECONDARY = 'px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-stone-800 dark:text-stone-200 text-sm font-medium transition inline-flex items-center justify-center gap-1.5';
+    const PANEL_CLS = 'bg-stone-50 dark:bg-zinc-800/50 border border-stone-200/90 dark:border-zinc-800 rounded-2xl p-5';
+
+    // -------- Tool Renderers --------
+    const RENDERERS = {
+
+      // 1. EMI Calculator
+      emi(el) {
+        el.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Loan Amount (₹)</label>
+                <input id="emiAmt" type="number" min="1000" step="1000" value="500000" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Interest Rate (% per year)</label>
+                <input id="emiRate" type="number" min="0" max="60" step="0.1" value="9.5" class="${INPUT_CLS}" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                  <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Tenure</label>
+                  <input id="emiTenure" type="number" min="1" max="360" value="3" class="${INPUT_CLS}" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Unit</label>
+                  <select id="emiUnit" class="${INPUT_CLS}">
+                    <option value="years" selected>Years</option>
+                    <option value="months">Months</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="${PANEL_CLS} flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-mono uppercase tracking-wider text-stone-500">Monthly EMI</div>
+                <div id="emiMonthly" class="font-display text-3xl font-bold text-teal-700 dark:text-teal-400 mt-1">₹0</div>
+                <div class="mt-5 space-y-2.5 text-sm">
+                  <div class="flex justify-between"><span class="text-stone-500 dark:text-stone-400">Principal</span><span id="emiPrincipal" class="font-mono font-semibold">₹0</span></div>
+                  <div class="flex justify-between"><span class="text-stone-500 dark:text-stone-400">Total Interest</span><span id="emiInterest" class="font-mono font-semibold text-amber-600 dark:text-amber-400">₹0</span></div>
+                  <div class="flex justify-between pt-2.5 border-t border-stone-200 dark:border-zinc-700"><span class="font-semibold">Total Payment</span><span id="emiTotal" class="font-mono font-bold">₹0</span></div>
+                </div>
+              </div>
+              <div class="mt-5">
+                <div class="h-2.5 rounded-full overflow-hidden bg-stone-200 dark:bg-zinc-700 flex">
+                  <div id="emiBarPrincipal" class="bg-teal-600 dark:bg-teal-400 h-full transition-all" style="width:80%"></div>
+                  <div id="emiBarInterest" class="bg-amber-500 h-full transition-all" style="width:20%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-stone-500 dark:text-stone-400 mt-1.5">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400 inline-block"></span> Principal</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span> Interest</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        function calc() {
+          const P = Math.max(0, parseFloat(el.querySelector('#emiAmt').value) || 0);
+          const annual = Math.max(0, parseFloat(el.querySelector('#emiRate').value) || 0);
+          const tenureRaw = Math.max(1, parseFloat(el.querySelector('#emiTenure').value) || 1);
+          const n = el.querySelector('#emiUnit').value === 'years' ? Math.round(tenureRaw * 12) : Math.round(tenureRaw);
+          const r = annual / 12 / 100;
+
+          let emi = 0;
+          if (n > 0) {
+            if (r === 0) emi = P / n;
+            else emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+          }
+          const total = emi * n;
+          const interest = Math.max(0, total - P);
+          const pPct = total > 0 ? (P / total) * 100 : 100;
+
+          el.querySelector('#emiMonthly').textContent = formatINR(Math.round(emi));
+          el.querySelector('#emiPrincipal').textContent = formatINR(Math.round(P));
+          el.querySelector('#emiInterest').textContent = formatINR(Math.round(interest));
+          el.querySelector('#emiTotal').textContent = formatINR(Math.round(total));
+          el.querySelector('#emiBarPrincipal').style.width = pPct.toFixed(1) + '%';
+          el.querySelector('#emiBarInterest').style.width = (100 - pPct).toFixed(1) + '%';
+        }
+        el.querySelectorAll('input, select').forEach(inp => inp.addEventListener('input', calc));
+        calc();
+      },
+
+      // 2. Percentage & Discount
+      percentage(el) {
+        el.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="${PANEL_CLS} space-y-3">
+              <div class="font-semibold text-sm">What is X% of Y?</div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="p1x" type="number" value="18" placeholder="%" class="${INPUT_CLS}" />
+                <input id="p1y" type="number" value="2500" placeholder="Number" class="${INPUT_CLS}" />
+              </div>
+              <div id="p1out" class="font-mono text-lg font-bold text-teal-700 dark:text-teal-400">Result: 450</div>
+            </div>
+
+            <div class="${PANEL_CLS} space-y-3">
+              <div class="font-semibold text-sm">Discount Calculator</div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="p2price" type="number" value="1999" placeholder="Price (₹)" class="${INPUT_CLS}" />
+                <input id="p2disc" type="number" value="25" placeholder="Discount %" class="${INPUT_CLS}" />
+              </div>
+              <div id="p2out" class="text-sm font-medium text-stone-700 dark:text-stone-200"></div>
+            </div>
+
+            <div class="${PANEL_CLS} space-y-3 md:col-span-2">
+              <div class="font-semibold text-sm">Percentage Change (Old → New)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 items-center">
+                <input id="p3old" type="number" value="400" placeholder="Old value" class="${INPUT_CLS}" />
+                <input id="p3new" type="number" value="500" placeholder="New value" class="${INPUT_CLS}" />
+                <div id="p3out" class="font-mono text-base font-bold text-teal-700 dark:text-teal-400 col-span-2 sm:col-span-1">+25%</div>
+              </div>
+            </div>
+          </div>`;
+
+        function calc() {
+          const x = parseFloat(el.querySelector('#p1x').value) || 0;
+          const y = parseFloat(el.querySelector('#p1y').value) || 0;
+          el.querySelector('#p1out').textContent = `Result: ${((x / 100) * y).toLocaleString('en-IN', { maximumFractionDigits: 4 })}`;
+
+          const price = parseFloat(el.querySelector('#p2price').value) || 0;
+          const disc = parseFloat(el.querySelector('#p2disc').value) || 0;
+          const saved = (price * disc) / 100;
+          const finalP = price - saved;
+          el.querySelector('#p2out').innerHTML = `Final: <span class="font-mono text-teal-700 dark:text-teal-400 font-bold">${formatINR(finalP)}</span> · Saved: <span class="font-mono font-bold">${formatINR(saved)}</span>`;
+
+          const o = parseFloat(el.querySelector('#p3old').value);
+          const n = parseFloat(el.querySelector('#p3new').value);
+          const p3 = el.querySelector('#p3out');
+          if (!isFinite(o) || o === 0 || !isFinite(n)) {
+            p3.textContent = 'Enter non-zero old value';
+            p3.className = 'text-xs font-medium text-stone-500 col-span-2 sm:col-span-1';
+          } else {
+            const diff = ((n - o) / Math.abs(o)) * 100;
+            p3.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%`;
+            p3.className = `font-mono text-base font-bold col-span-2 sm:col-span-1 ${diff >= 0 ? 'text-teal-700 dark:text-teal-400' : 'text-rose-600 dark:text-rose-400'}`;
+          }
+        }
+        el.querySelectorAll('input').forEach(i => i.addEventListener('input', calc));
+        calc();
+      },
+
+      // 3. GST Calculator
+      gst(el) {
+        let rate = 18;
+        let mode = 'add';
+        el.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Amount (₹)</label>
+                <input id="gstAmt" type="number" min="0" value="1000" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5">GST Rate</label>
+                <div class="flex flex-wrap gap-2" id="gstRates">
+                  ${[5, 12, 18, 28].map(r => `<button data-rate="${r}" class="px-3.5 py-1.5 rounded-xl text-sm font-medium border transition">${r}%</button>`).join('')}
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5">Calculation Type</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="gstAdd" class="py-2 rounded-xl text-sm font-medium border transition">Add GST (+)</button>
+                  <button id="gstRem" class="py-2 rounded-xl text-sm font-medium border transition">Remove GST (−)</button>
+                </div>
+              </div>
+            </div>
+            <div class="${PANEL_CLS} space-y-3">
+              <div class="flex justify-between text-sm"><span class="text-stone-500 dark:text-stone-400">Net Price (Excl. GST)</span><span id="gstNet" class="font-mono font-semibold">₹0</span></div>
+              <div class="flex justify-between text-sm"><span class="text-stone-500 dark:text-stone-400">GST Amount (<span id="gstRateLbl">18</span>%)</span><span id="gstTax" class="font-mono font-semibold text-amber-600 dark:text-amber-400">₹0</span></div>
+              <div class="flex justify-between text-xs text-stone-400"><span>CGST + SGST (split)</span><span id="gstSplit" class="font-mono">₹0 + ₹0</span></div>
+              <div class="flex justify-between pt-3 border-t border-stone-200 dark:border-zinc-700 text-lg font-bold"><span>Total Amount</span><span id="gstTotal" class="font-mono text-teal-700 dark:text-teal-400">₹0</span></div>
+            </div>
+          </div>`;
+
+        function syncBtns() {
+          const aCls = 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-950 dark:border-stone-100';
+          const iCls = 'bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-700';
+          el.querySelectorAll('#gstRates button').forEach(b => {
+            const active = Number(b.dataset.rate) === rate;
+            b.className = `px-3.5 py-1.5 rounded-xl text-sm font-medium border transition ${active ? aCls : iCls}`;
+          });
+          el.querySelector('#gstAdd').className = `py-2 rounded-xl text-sm font-medium border transition ${mode === 'add' ? aCls : iCls}`;
+          el.querySelector('#gstRem').className = `py-2 rounded-xl text-sm font-medium border transition ${mode === 'rem' ? aCls : iCls}`;
+        }
+
+        function calc() {
+          const amt = Math.max(0, parseFloat(el.querySelector('#gstAmt').value) || 0);
+          let net, tax, total;
+          if (mode === 'add') {
+            net = amt;
+            tax = (amt * rate) / 100;
+            total = net + tax;
+          } else {
+            total = amt;
+            net = amt / (1 + rate / 100);
+            tax = total - net;
+          }
+          el.querySelector('#gstRateLbl').textContent = rate;
+          el.querySelector('#gstNet').textContent = formatINR(net);
+          el.querySelector('#gstTax').textContent = formatINR(tax);
+          el.querySelector('#gstSplit').textContent = `${formatINR(tax / 2)} + ${formatINR(tax / 2)}`;
+          el.querySelector('#gstTotal').textContent = formatINR(total);
+        }
+
+        el.querySelector('#gstAmt').addEventListener('input', calc);
+        el.querySelectorAll('#gstRates button').forEach(b => b.addEventListener('click', () => {
+          rate = Number(b.dataset.rate);
+          syncBtns();
+          calc();
+        }));
+        el.querySelector('#gstAdd').addEventListener('click', () => { mode = 'add'; syncBtns(); calc(); });
+        el.querySelector('#gstRem').addEventListener('click', () => { mode = 'rem'; syncBtns(); calc(); });
+        syncBtns();
+        calc();
+      },
+
+      // 4. Age Calculator
+      age(el) {
+        const todayStr = new Date().toISOString().split('T')[0];
+        el.innerHTML = `
+          <div class="max-w-lg space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Date of Birth</label>
+                <input id="dobInput" type="date" value="2000-01-01" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Calculate As Of</label>
+                <input id="asOfInput" type="date" value="${todayStr}" class="${INPUT_CLS}" />
+              </div>
+            </div>
+            <div id="ageResult" class="grid grid-cols-3 gap-3"></div>
+            <div id="ageExtra" class="${PANEL_CLS} text-sm space-y-2"></div>
+          </div>`;
+
+        function calc() {
+          const dob = new Date(el.querySelector('#dobInput').value + 'T00:00:00');
+          const ref = new Date(el.querySelector('#asOfInput').value + 'T00:00:00');
+          const res = el.querySelector('#ageResult');
+          const ext = el.querySelector('#ageExtra');
+
+          if (isNaN(dob) || isNaN(ref) || dob > ref) {
+            res.innerHTML = `<div class="col-span-3 text-sm text-rose-600">Pick a date of birth on or before the target date.</div>`;
+            ext.innerHTML = '';
+            return;
+          }
+
+          let y = ref.getFullYear() - dob.getFullYear();
+          let m = ref.getMonth() - dob.getMonth();
+          let d = ref.getDate() - dob.getDate();
+
+          if (d < 0) {
+            m -= 1;
+            const prevMonthDays = new Date(ref.getFullYear(), ref.getMonth(), 0).getDate();
+            d += prevMonthDays;
+          }
+          if (m < 0) {
+            y -= 1;
+            m += 12;
+          }
+
+          const totalDays = Math.floor((ref - dob) / 86400000);
+          let nextBday = new Date(ref.getFullYear(), dob.getMonth(), dob.getDate());
+          if (nextBday < ref) nextBday = new Date(ref.getFullYear() + 1, dob.getMonth(), dob.getDate());
+          const daysToBday = Math.ceil((nextBday - ref) / 86400000);
+
+          res.innerHTML = [
+            { val: y, lbl: 'Years' },
+            { val: m, lbl: 'Months' },
+            { val: d, lbl: 'Days' }
+          ].map(x => `
+            <div class="rounded-2xl bg-stone-50 dark:bg-zinc-800/70 border border-stone-200 dark:border-zinc-700 p-4 text-center">
+              <div class="font-display text-2xl sm:text-3xl font-bold text-teal-700 dark:text-teal-400">${x.val}</div>
+              <div class="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">${x.lbl}</div>
+            </div>`).join('');
+
+          ext.innerHTML = `
+            <div class="flex justify-between"><span class="text-stone-500 dark:text-stone-400">Total Days Lived</span><span class="font-mono font-semibold">${totalDays.toLocaleString('en-IN')} days</span></div>
+            <div class="flex justify-between"><span class="text-stone-500 dark:text-stone-400">Total Weeks (approx.)</span><span class="font-mono font-semibold">${Math.floor(totalDays / 7).toLocaleString('en-IN')} weeks</span></div>
+            <div class="flex justify-between"><span class="text-stone-500 dark:text-stone-400">Next Birthday In</span><span class="font-mono font-semibold text-teal-700 dark:text-teal-400">${daysToBday === 0 ? 'Today!' : daysToBday + ' days'}</span></div>
+          `;
+        }
+        el.querySelectorAll('input').forEach(i => i.addEventListener('input', calc));
+        calc();
+      },
+
+      // 5. Days Between Dates
+      days(el) {
+        const now = new Date();
+        const plus30 = new Date(now.getTime() + 30 * 86400000);
+        el.innerHTML = `
+          <div class="max-w-lg space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Start Date</label>
+                <input id="dStart" type="date" value="${now.toISOString().split('T')[0]}" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">End Date</label>
+                <input id="dEnd" type="date" value="${plus30.toISOString().split('T')[0]}" class="${INPUT_CLS}" />
+              </div>
+            </div>
+            <div id="daysOut" class="${PANEL_CLS} text-center space-y-2"></div>
+          </div>`;
+
+        function calc() {
+          const s = new Date(el.querySelector('#dStart').value + 'T00:00:00');
+          const e = new Date(el.querySelector('#dEnd').value + 'T00:00:00');
+          const out = el.querySelector('#daysOut');
+          if (isNaN(s) || isNaN(e)) return;
+          const diff = Math.round(Math.abs(e - s) / 86400000);
+          const weeks = (diff / 7).toFixed(1);
+          const months = (diff / 30.4375).toFixed(1);
+          out.innerHTML = `
+            <div class="font-display text-4xl font-bold text-teal-700 dark:text-teal-400">${diff.toLocaleString('en-IN')}</div>
+            <div class="text-[11px] font-mono uppercase tracking-wider text-stone-500">Total Days</div>
+            <div class="flex justify-center gap-6 pt-3 text-sm text-stone-600 dark:text-stone-300 border-t border-stone-200 dark:border-zinc-700 mt-3">
+              <span><strong class="font-mono">${weeks}</strong> weeks</span>
+              <span><strong class="font-mono">${months}</strong> months (approx.)</span>
+            </div>`;
+        }
+        el.querySelectorAll('input').forEach(i => i.addEventListener('input', calc));
+        calc();
+      },
+
+      // 6. Focus Timer
+      pomodoro(el) {
+        let modeMins = 25;
+        let remaining = 25 * 60;
+        let running = false;
+        let muted = false;
+
+        el.innerHTML = `
+          <div class="max-w-md mx-auto text-center space-y-5">
+            <div class="inline-flex p-1 rounded-full bg-stone-100 dark:bg-zinc-800 gap-1">
+              <button data-m="25" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Focus 25m</button>
+              <button data-m="5" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Break 5m</button>
+              <button data-m="15" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Long 15m</button>
+            </div>
+
+            <div class="py-6">
+              <div id="pomoDisplay" class="font-mono text-6xl sm:text-7xl font-bold tracking-tight tabular-nums text-stone-950 dark:text-white">25:00</div>
+              <div class="h-1.5 w-full bg-stone-200 dark:bg-zinc-800 rounded-full overflow-hidden mt-6">
+                <div id="pomoBar" class="h-full bg-teal-600 dark:bg-teal-400 transition-all duration-300" style="width:100%"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-center gap-2.5 flex-wrap">
+              <button id="pomoStartBtn" class="${BTN_PRIMARY} min-w-[124px]">
+                <i data-lucide="play" class="w-4 h-4"></i> Start
+              </button>
+              <button id="pomoResetBtn" class="${BTN_SECONDARY}">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
+              </button>
+              <button id="pomoMuteBtn" class="${BTN_SECONDARY}" title="Toggle completion sound">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>`;
+
+        function playBeep() {
+          if (muted) return;
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            [0, 0.22].forEach(offset => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.value = 660;
+              gain.gain.value = 0.15;
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + offset);
+              osc.stop(ctx.currentTime + offset + 0.15);
+            });
+          } catch {}
+        }
+
+        function sync() {
+          const m = Math.floor(remaining / 60).toString().padStart(2, '0');
+          const s = (remaining % 60).toString().padStart(2, '0');
+          el.querySelector('#pomoDisplay').textContent = `${m}:${s}`;
+          el.querySelector('#pomoBar').style.width = `${(remaining / (modeMins * 60)) * 100}%`;
+          const sBtn = el.querySelector('#pomoStartBtn');
+          sBtn.innerHTML = running ? '<i data-lucide="pause" class="w-4 h-4"></i> Pause' : '<i data-lucide="play" class="w-4 h-4"></i> Start';
+          el.querySelector('#pomoMuteBtn').innerHTML = muted ? '<i data-lucide="volume-x" class="w-4 h-4"></i>' : '<i data-lucide="volume-2" class="w-4 h-4"></i>';
+          el.querySelectorAll('[data-m]').forEach(b => {
+            const active = Number(b.dataset.m) === modeMins;
+            b.className = `px-4 py-1.5 rounded-full text-xs font-medium transition ${active ? 'bg-white dark:bg-zinc-900 shadow-sm text-stone-900 dark:text-white' : 'text-stone-500 dark:text-stone-400'}`;
+          });
+          lucide.createIcons();
+        }
+
+        el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
+          clearInterval(pomodoroInterval);
+          pomodoroInterval = null;
+          running = false;
+          modeMins = Number(b.dataset.m);
+          remaining = modeMins * 60;
+          sync();
+        }));
+
+        el.querySelector('#pomoStartBtn').addEventListener('click', () => {
+          if (running) {
+            clearInterval(pomodoroInterval);
+            pomodoroInterval = null;
+            running = false;
+            sync();
+          } else {
+            if (remaining <= 0) remaining = modeMins * 60;
+            running = true;
+            sync();
+            pomodoroInterval = setInterval(() => {
+              remaining -= 1;
+              if (remaining <= 0) {
+                remaining = 0;
+                running = false;
+                clearInterval(pomodoroInterval);
+                pomodoroInterval = null;
+                playBeep();
+                showToast('Timer complete');
+              }
+              sync();
+            }, 1000);
+          }
+        });
+
+        el.querySelector('#pomoResetBtn').addEventListener('click', () => {
+          clearInterval(pomodoroInterval);
+          pomodoroInterval = null;
+          running = false;
+          remaining = modeMins * 60;
+          sync();
+        });
+
+        el.querySelector('#pomoMuteBtn').addEventListener('click', () => {
+          muted = !muted;
+          sync();
+        });
+
+        sync();
+      },
+
+      // 7. Word & Script Counter
+      wordcounter(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <textarea id="wcText" rows="7" placeholder="Paste or type your script, caption, or essay here..." class="${INPUT_CLS} resize-y"></textarea>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="wcStats"></div>
+            <div class="flex gap-2">
+              <button id="wcCopy" class="${BTN_SECONDARY}"><i data-lucide="copy" class="w-4 h-4"></i> Copy Text</button>
+              <button id="wcClear" class="${BTN_SECONDARY}"><i data-lucide="trash-2" class="w-4 h-4"></i> Clear</button>
+            </div>
+          </div>`;
+
+        function update() {
+          const t = el.querySelector('#wcText').value;
+          const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+          const chars = t.length;
+          const noSpaces = t.replace(/\s/g, '').length;
+          const sentences = t.trim() ? (t.match(/[.!?।]+/g) || []).length || 1 : 0;
+          const readMin = words ? Math.max(1, Math.ceil(words / 200)) + ' min' : '0 min';
+          const speakSec = Math.round((words / 135) * 60);
+          const speakLbl = speakSec >= 60 ? `${Math.floor(speakSec / 60)}m ${speakSec % 60}s` : `${speakSec}s`;
+
+          const stats = [
+            { l: 'Words', v: words },
+            { l: 'Characters', v: chars },
+            { l: 'No Spaces', v: noSpaces },
+            { l: 'Sentences', v: sentences },
+            { l: 'Read Time', v: readMin },
+            { l: 'Speak Time', v: speakLbl }
+          ];
+          el.querySelector('#wcStats').innerHTML = stats.map(s => `
+            <div class="rounded-xl bg-stone-50 dark:bg-zinc-800/70 border border-stone-200 dark:border-zinc-700 p-3 text-center">
+              <div class="font-mono text-lg font-bold text-teal-700 dark:text-teal-400">${s.v}</div>
+              <div class="text-[11px] font-medium text-stone-500 dark:text-stone-400">${s.l}</div>
+            </div>`).join('');
+        }
+        el.querySelector('#wcText').addEventListener('input', update);
+        el.querySelector('#wcCopy').addEventListener('click', () => copyText(el.querySelector('#wcText').value));
+        el.querySelector('#wcClear').addEventListener('click', () => { el.querySelector('#wcText').value = ''; update(); });
+        update();
+      },
+
+      // 8. Case & Text Cleaner
+      caseconv(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <textarea id="ccText" rows="6" placeholder="Type or paste text to transform..." class="${INPUT_CLS} resize-y"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button data-op="upper" class="${BTN_SECONDARY}">UPPERCASE</button>
+              <button data-op="lower" class="${BTN_SECONDARY}">lowercase</button>
+              <button data-op="title" class="${BTN_SECONDARY}">Title Case</button>
+              <button data-op="sentence" class="${BTN_SECONDARY}">Sentence case</button>
+              <button data-op="spaces" class="${BTN_SECONDARY}">Clean Extra Spaces</button>
+              <button data-op="reverse" class="${BTN_SECONDARY}">Reverse</button>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <button id="ccCopy" class="${BTN_PRIMARY}"><i data-lucide="copy" class="w-4 h-4"></i> Copy Result</button>
+              <button id="ccClear" class="${BTN_SECONDARY}">Clear</button>
+            </div>
+          </div>`;
+
+        const ta = el.querySelector('#ccText');
+        el.querySelectorAll('[data-op]').forEach(btn => btn.addEventListener('click', () => {
+          const op = btn.dataset.op;
+          let v = ta.value;
+          if (!v) return;
+          if (op === 'upper') v = v.toUpperCase();
+          else if (op === 'lower') v = v.toLowerCase();
+          else if (op === 'title') v = v.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+          else if (op === 'sentence') v = v.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
+          else if (op === 'spaces') v = v.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+          else if (op === 'reverse') v = v.split('').reverse().join('');
+          ta.value = v;
+        }));
+        el.querySelector('#ccCopy').addEventListener('click', () => copyText(ta.value));
+        el.querySelector('#ccClear').addEventListener('click', () => ta.value = '');
+      },
+
+      // 9. YouTube Chapter Builder
+      ytchapters(el) {
+        let rows = [
+          { time: '00:00', title: 'Intro' },
+          { time: '01:15', title: 'Main Topic' },
+          { time: '04:30', title: 'Summary & Tips' }
+        ];
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div id="ytRows" class="space-y-2"></div>
+            <button id="ytAdd" class="${BTN_SECONDARY}"><i data-lucide="plus" class="w-4 h-4"></i> Add Chapter</button>
+            <div class="pt-2">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-medium text-stone-600 dark:text-stone-400">Ready-to-Paste Output</label>
+                <span id="ytRuleBadge" class="text-[11px] font-mono font-medium"></span>
+              </div>
+              <textarea id="ytOut" rows="5" readonly class="${INPUT_CLS} font-mono text-xs"></textarea>
+            </div>
+            <button id="ytCopy" class="${BTN_PRIMARY}"><i data-lucide="copy" class="w-4 h-4"></i> Copy Chapters</button>
+          </div>`;
+
+        function syncOutput() {
+          const lines = rows.filter(r => r.time.trim() || r.title.trim()).map(r => `${r.time.trim()} ${r.title.trim()}`.trim());
+          el.querySelector('#ytOut').value = lines.join('\n');
+          const hasZero = rows.length > 0 && /^0{1,2}:00$/.test(rows[0].time.trim());
+          const hasMin3 = rows.filter(r => r.time.trim() && r.title.trim()).length >= 3;
+          const badge = el.querySelector('#ytRuleBadge');
+          if (hasZero && hasMin3) {
+            badge.textContent = '✓ Valid format';
+            badge.className = 'text-[11px] font-mono font-medium text-teal-700 dark:text-teal-400';
+          } else {
+            badge.textContent = 'Start at 00:00 with 3+ chapters';
+            badge.className = 'text-[11px] font-mono font-medium text-amber-600 dark:text-amber-400';
+          }
+        }
+
+        function renderRows() {
+          const wrap = el.querySelector('#ytRows');
+          wrap.innerHTML = rows.map((r, i) => `
+            <div class="flex gap-2 items-center">
+              <input data-idx="${i}" data-f="time" value="${escapeHtml(r.time)}" placeholder="00:00" class="${INPUT_CLS} w-28 font-mono shrink-0" />
+              <input data-idx="${i}" data-f="title" value="${escapeHtml(r.title)}" placeholder="Chapter title" class="${INPUT_CLS} flex-1" />
+              <button data-del="${i}" class="p-2.5 rounded-xl text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" aria-label="Remove chapter">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>`).join('');
+
+          wrap.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+            rows[Number(inp.dataset.idx)][inp.dataset.f] = inp.value;
+            syncOutput();
+          }));
+          wrap.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+            rows.splice(Number(btn.dataset.del), 1);
+            renderRows();
+          }));
+          syncOutput();
+          lucide.createIcons();
+        }
+
+        el.querySelector('#ytAdd').addEventListener('click', () => {
+          rows.push({ time: '', title: '' });
+          renderRows();
+        });
+        el.querySelector('#ytCopy').addEventListener('click', () => copyText(el.querySelector('#ytOut').value, 'Chapters copied'));
+        renderRows();
+      },
+
+      // 10. Unit Converter
+      units(el) {
+        const GROUPS = {
+          Length: { units: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.344, ft: 0.3048, in: 0.0254 } },
+          Weight: { units: { kg: 1, g: 0.001, mg: 0.000001, lb: 0.45359237, oz: 0.028349523 } },
+          Area: { units: { 'sq m': 1, 'sq ft': 0.09290304, acre: 4046.8564, hectare: 10000, 'sq km': 1e6 } },
+          Data: { units: { B: 1, KB: 1024, MB: 1048576, GB: 1073741824, TB: 1099511627776 } },
+          Temperature: { temp: true, units: { C: 1, F: 1, K: 1 } }
+        };
+
+        el.innerHTML = `
+          <div class="max-w-xl space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Category</label>
+              <select id="uGroup" class="${INPUT_CLS}">
+                ${Object.keys(GROUPS).map(g => `<option value="${g}">${g}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-2">
+                <input id="uVal" type="number" value="1" class="${INPUT_CLS} font-mono text-base font-semibold" />
+                <select id="uFrom" class="${INPUT_CLS}"></select>
+              </div>
+              <div class="space-y-2">
+                <input id="uOut" type="text" readonly class="${INPUT_CLS} font-mono text-base font-bold text-teal-700 dark:text-teal-400" />
+                <select id="uTo" class="${INPUT_CLS}"></select>
+              </div>
+            </div>
+            <button id="uSwap" class="${BTN_SECONDARY}"><i data-lucide="arrow-left-right" class="w-4 h-4"></i> Swap Units</button>
+          </div>`;
+
+        const grpSel = el.querySelector('#uGroup');
+        const fromSel = el.querySelector('#uFrom');
+        const toSel = el.querySelector('#uTo');
+        const valIn = el.querySelector('#uVal');
+        const outIn = el.querySelector('#uOut');
+
+        function populate() {
+          const keys = Object.keys(GROUPS[grpSel.value].units);
+          fromSel.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join('');
+          toSel.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join('');
+          toSel.selectedIndex = Math.min(1, keys.length - 1);
+          convert();
+        }
+
+        function convert() {
+          const g = GROUPS[grpSel.value];
+          const v = parseFloat(valIn.value);
+          if (!isFinite(v)) { outIn.value = ''; return; }
+          const f = fromSel.value, t = toSel.value;
+          let res;
+          if (g.temp) {
+            let c = v;
+            if (f === 'F') c = (v - 32) * 5 / 9;
+            else if (f === 'K') c = v - 273.15;
+            if (t === 'C') res = c;
+            else if (t === 'F') res = (c * 9 / 5) + 32;
+            else res = c + 273.15;
+          } else {
+            res = (v * g.units[f]) / g.units[t];
+          }
+          outIn.value = Number(res.toPrecision(8)).toString();
+        }
+
+        grpSel.addEventListener('change', populate);
+        fromSel.addEventListener('change', convert);
+        toSel.addEventListener('change', convert);
+        valIn.addEventListener('input', convert);
+        el.querySelector('#uSwap').addEventListener('click', () => {
+          const tmp = fromSel.value;
+          fromSel.value = toSel.value;
+          toSel.value = tmp;
+          convert();
+        });
+        populate();
+      },
+
+      // 11. Password Generator
+      password(el) {
+        el.innerHTML = `
+          <div class="max-w-lg space-y-5">
+            <div class="flex gap-2">
+              <input id="pwOut" type="text" readonly class="${INPUT_CLS} font-mono text-base font-bold tracking-wide" />
+              <button id="pwCopy" class="${BTN_PRIMARY} shrink-0"><i data-lucide="copy" class="w-4 h-4"></i> Copy</button>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1.5">
+                <span>Length: <span id="pwLenLbl" class="font-mono text-teal-700 dark:text-teal-400">16</span></span>
+                <span id="pwStrength" class="font-mono text-teal-700 dark:text-teal-400">Strong</span>
+              </div>
+              <input id="pwLen" type="range" min="6" max="32" value="16" class="w-full" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-sm">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 cursor-pointer"><input id="pwUp" type="checkbox" checked class="accent-teal-600 w-4 h-4" /> Uppercase (A-Z)</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 cursor-pointer"><input id="pwLo" type="checkbox" checked class="accent-teal-600 w-4 h-4" /> Lowercase (a-z)</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 cursor-pointer"><input id="pwNu" type="checkbox" checked class="accent-teal-600 w-4 h-4" /> Numbers (0-9)</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 cursor-pointer"><input id="pwSy" type="checkbox" checked class="accent-teal-600 w-4 h-4" /> Symbols (!@#$)</label>
+            </div>
+            <button id="pwGen" class="${BTN_SECONDARY} w-full"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Regenerate</button>
+          </div>`;
+
+        function generate() {
+          const len = Number(el.querySelector('#pwLen').value);
+          el.querySelector('#pwLenLbl').textContent = len;
+          let pool = '';
+          if (el.querySelector('#pwUp').checked) pool += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+          if (el.querySelector('#pwLo').checked) pool += 'abcdefghijklmnopqrstuvwxyz';
+          if (el.querySelector('#pwNu').checked) pool += '0123456789';
+          if (el.querySelector('#pwSy').checked) pool += '!@#$%^&*()-_=+[]{}';
+          if (!pool) {
+            el.querySelector('#pwOut').value = '';
+            el.querySelector('#pwStrength').textContent = 'Select at least 1 set';
+            return;
+          }
+          const arr = new Uint32Array(len);
+          crypto.getRandomValues(arr);
+          let out = '';
+          for (let i = 0; i < len; i++) out += pool[arr[i] % pool.length];
+          el.querySelector('#pwOut').value = out;
+
+          const s = el.querySelector('#pwStrength');
+          const sets = ['pwUp', 'pwLo', 'pwNu', 'pwSy'].filter(id => el.querySelector('#' + id).checked).length;
+          if (len >= 14 && sets >= 3) {
+            s.textContent = 'Very Strong'; s.className = 'font-mono text-teal-700 dark:text-teal-400';
+          } else if (len >= 10 && sets >= 2) {
+            s.textContent = 'Strong'; s.className = 'font-mono text-stone-700 dark:text-stone-300';
+          } else {
+            s.textContent = 'Fair'; s.className = 'font-mono text-amber-600 dark:text-amber-400';
+          }
+        }
+        el.querySelector('#pwLen').addEventListener('input', generate);
+        el.querySelectorAll('input[type="checkbox"]').forEach(c => c.addEventListener('change', generate));
+        el.querySelector('#pwGen').addEventListener('click', generate);
+        el.querySelector('#pwCopy').addEventListener('click', () => copyText(el.querySelector('#pwOut').value, 'Password copied'));
+        generate();
+      },
+
+      // 12. Base64 & URL Encoder
+      encoder(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Input</label>
+              <textarea id="encIn" rows="4" placeholder="Paste text, URL, or Base64 string..." class="${INPUT_CLS} font-mono text-xs"></textarea>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button data-e="b64e" class="${BTN_SECONDARY}">Base64 Encode</button>
+              <button data-e="b64d" class="${BTN_SECONDARY}">Base64 Decode</button>
+              <button data-e="urle" class="${BTN_SECONDARY}">URL Encode</button>
+              <button data-e="urld" class="${BTN_SECONDARY}">URL Decode</button>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Output</label>
+              <textarea id="encOut" rows="4" readonly class="${INPUT_CLS} font-mono text-xs"></textarea>
+            </div>
+            <button id="encCopy" class="${BTN_PRIMARY}"><i data-lucide="copy" class="w-4 h-4"></i> Copy Output</button>
+          </div>`;
+
+        el.querySelectorAll('[data-e]').forEach(btn => btn.addEventListener('click', () => {
+          const val = el.querySelector('#encIn').value;
+          const out = el.querySelector('#encOut');
+          try {
+            if (btn.dataset.e === 'b64e') out.value = btoa(unescape(encodeURIComponent(val)));
+            else if (btn.dataset.e === 'b64d') out.value = decodeURIComponent(escape(atob(val.trim())));
+            else if (btn.dataset.e === 'urle') out.value = encodeURIComponent(val);
+            else if (btn.dataset.e === 'urld') out.value = decodeURIComponent(val);
+          } catch {
+            out.value = 'Error: Invalid input for that decode operation.';
+          }
+        }));
+        el.querySelector('#encCopy').addEventListener('click', () => copyText(el.querySelector('#encOut').value));
+      },
+
+      // 13. Image Compressor
+      imgcompress(el) {
+        let origImg = null;
+        let origSize = 0;
+        let lastBlobUrl = null;
+        let fileName = 'compressed.jpg';
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <label class="block border border-dashed border-stone-300 dark:border-zinc-700 rounded-2xl p-7 text-center cursor-pointer hover:border-teal-600 dark:hover:border-teal-400 transition">
+              <input id="icFile" type="file" accept="image/*" class="hidden" />
+              <i data-lucide="upload-cloud" class="w-7 h-7 mx-auto text-stone-500 mb-2"></i>
+              <div class="text-sm font-semibold">Select an image</div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Processed locally on your device (JPG, PNG, WebP)</div>
+            </label>
+
+            <div id="icControls" class="hidden space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium mb-1">Quality: <span id="icQualLbl" class="font-mono text-teal-700 dark:text-teal-400">75%</span></label>
+                  <input id="icQual" type="range" min="10" max="95" value="75" class="w-full" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1">Max Width (px)</label>
+                  <input id="icWidth" type="number" min="100" max="4000" value="1280" class="${INPUT_CLS}" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-stone-50 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700">
+                  <div class="text-[11px] text-stone-500">Original</div>
+                  <div id="icOrigSize" class="font-mono text-base font-bold">—</div>
+                </div>
+                <div class="p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900">
+                  <div class="text-[11px] text-teal-700 dark:text-teal-400">Compressed</div>
+                  <div id="icNewSize" class="font-mono text-base font-bold text-teal-700 dark:text-teal-400">—</div>
+                </div>
+              </div>
+
+              <img id="icPreview" class="max-h-64 mx-auto rounded-xl border border-stone-200 dark:border-zinc-700" alt="Compressed preview" />
+
+              <a id="icDownload" download="compressed.jpg" class="${BTN_PRIMARY} w-full">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Compressed JPG
+              </a>
+            </div>
+          </div>`;
+
+        function fmtBytes(b) {
+          if (b < 1024) return b + ' B';
+          if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+          return (b / 1048576).toFixed(2) + ' MB';
+        }
+
+        function compress() {
+          if (!origImg) return;
+          const q = Number(el.querySelector('#icQual').value) / 100;
+          el.querySelector('#icQualLbl').textContent = Math.round(q * 100) + '%';
+          const maxW = Math.max(100, parseInt(el.querySelector('#icWidth').value, 10) || 1280);
+          let w = origImg.width, h = origImg.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(origImg, 0, 0, w, h);
+          canvas.toBlob(blob => {
+            if (!blob) return;
+            if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+            lastBlobUrl = URL.createObjectURL(blob);
+            el.querySelector('#icPreview').src = lastBlobUrl;
+            const dl = el.querySelector('#icDownload');
+            dl.href = lastBlobUrl;
+            dl.download = fileName;
+            const savedPct = origSize > 0 ? Math.round((1 - blob.size / origSize) * 100) : 0;
+            el.querySelector('#icNewSize').textContent = `${fmtBytes(blob.size)} (${savedPct >= 0 ? '-' + savedPct : '+' + Math.abs(savedPct)}%)`;
+          }, 'image/jpeg', q);
+        }
+
+        el.querySelector('#icFile').addEventListener('change', e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          origSize = f.size;
+          fileName = f.name.replace(/\.[^.]+$/, '') + '-compressed.jpg';
+          el.querySelector('#icOrigSize').textContent = fmtBytes(origSize);
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img = new Image();
+            img.onload = () => {
+              origImg = img;
+              el.querySelector('#icControls').classList.remove('hidden');
+              compress();
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(f);
+        });
+        el.querySelector('#icQual').addEventListener('input', compress);
+        el.querySelector('#icWidth').addEventListener('input', compress);
+      },
+
+      // 14. Checklist & Notes
+      checklist(el) {
+        let tasks = storage.get('trove_tasks', [
+          { id: 1, text: 'Organize documents in PDF maker', done: false },
+          { id: 2, text: 'Bookmark Trove on home screen', done: false }
+        ]);
+        let note = storage.get('trove_note', '');
+
+        el.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <div class="font-semibold text-sm flex items-center justify-between">
+                <span>Checklist</span>
+                <button id="clClearDone" class="text-xs text-rose-500 hover:underline font-medium">Clear done</button>
+              </div>
+              <form id="clForm" class="flex gap-2">
+                <input id="clInput" type="text" placeholder="Add a task..." class="${INPUT_CLS} flex-1" />
+                <button type="submit" class="${BTN_PRIMARY} shrink-0"><i data-lucide="plus" class="w-4 h-4"></i></button>
+              </form>
+              <div id="clList" class="space-y-2"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="font-semibold text-sm flex items-center justify-between">
+                <span>Notes (auto-saved)</span>
+                <button id="noteCopy" class="text-xs text-teal-700 dark:text-teal-400 hover:underline font-medium">Copy</button>
+              </div>
+              <textarea id="noteArea" rows="9" placeholder="Jot down quick notes, links, or ideas..." class="${INPUT_CLS} resize-y">${escapeHtml(note)}</textarea>
+            </div>
+          </div>`;
+
+        function saveTasks() { storage.set('trove_tasks', tasks); }
+
+        function renderTasks() {
+          const list = el.querySelector('#clList');
+          if (tasks.length === 0) {
+            list.innerHTML = `<div class="text-xs text-stone-400 py-4 text-center">No tasks yet. Add one above.</div>`;
+            return;
+          }
+          list.innerHTML = tasks.map(t => `
+            <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200 dark:border-zinc-700">
+              <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} class="w-4 h-4 accent-teal-600 shrink-0 cursor-pointer" />
+              <span class="flex-1 text-sm ${t.done ? 'line-through text-stone-400' : ''}">${escapeHtml(t.text)}</span>
+              <button data-del="${t.id}" class="text-stone-400 hover:text-rose-500 p-1" aria-label="Delete task"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>`).join('');
+
+          list.querySelectorAll('[data-toggle]').forEach(cb => cb.addEventListener('change', () => {
+            const item = tasks.find(x => x.id === Number(cb.dataset.toggle));
+            if (item) item.done = cb.checked;
+            saveTasks();
+            renderTasks();
+          }));
+          list.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+            tasks = tasks.filter(x => x.id !== Number(btn.dataset.del));
+            saveTasks();
+            renderTasks();
+          }));
+          lucide.createIcons();
+        }
+
+        el.querySelector('#clForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const inp = el.querySelector('#clInput');
+          const txt = inp.value.trim();
+          if (!txt) return;
+          tasks.push({ id: Date.now(), text: txt, done: false });
+          inp.value = '';
+          saveTasks();
+          renderTasks();
+        });
+        el.querySelector('#clClearDone').addEventListener('click', () => {
+          tasks = tasks.filter(x => !x.done);
+          saveTasks();
+          renderTasks();
+        });
+        el.querySelector('#noteArea').addEventListener('input', e => {
+          storage.set('trove_note', e.target.value);
+        });
+        el.querySelector('#noteCopy').addEventListener('click', () => copyText(el.querySelector('#noteArea').value, 'Notes copied'));
+        renderTasks();
+      },
+
+      // 15. Exam Photo & Signature Resizer (Exact KB)
+      examphoto(el) {
+        let srcImg = null;
+        let lastUrl = null;
+        let origBytes = 0;
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <label class="block border border-dashed border-stone-300 dark:border-zinc-700 rounded-2xl p-7 text-center cursor-pointer hover:border-teal-600 dark:hover:border-teal-400 transition">
+              <input id="epFile" type="file" accept="image/*" class="hidden" />
+              <i data-lucide="scan-face" class="w-7 h-7 mx-auto text-stone-500 mb-2"></i>
+              <div class="text-sm font-semibold">Upload Passport Photo or Signature</div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Hits exact portal pixel and KB limits (SSC, UPSC, BPSC, Banking) locally</div>
+            </label>
+
+            <div class="flex flex-wrap gap-2">
+              <button data-preset="200,230,50" class="${BTN_SECONDARY} text-xs">Passport (200×230 · ≤50KB)</button>
+              <button data-preset="140,60,20" class="${BTN_SECONDARY} text-xs">Signature (140×60 · ≤20KB)</button>
+              <button data-preset="300,300,100" class="${BTN_SECONDARY} text-xs">Square ID (300×300 · ≤100KB)</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Width (px)</label>
+                <input id="epW" type="number" min="40" max="2000" value="200" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Height (px)</label>
+                <input id="epH" type="number" min="30" max="2000" value="230" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Max Size (KB)</label>
+                <input id="epKB" type="number" min="5" max="1000" value="50" class="${INPUT_CLS}" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="epFit" type="checkbox" checked class="accent-teal-600 w-4 h-4" />
+                <span>Smart crop to fill exact dimensions (uncheck to fit with white padding)</span>
+              </label>
+            </div>
+
+            <div id="epResult" class="hidden space-y-4">
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-stone-50 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700">
+                  <div class="text-[11px] text-stone-500">Original Size</div>
+                  <div id="epOrig" class="font-mono text-sm font-bold">—</div>
+                </div>
+                <div class="p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900">
+                  <div class="text-[11px] text-teal-700 dark:text-teal-400">Ready Output</div>
+                  <div id="epOutStat" class="font-mono text-sm font-bold text-teal-700 dark:text-teal-400">—</div>
+                </div>
+              </div>
+              <div class="flex justify-center">
+                <img id="epPreview" class="max-h-56 rounded-xl border border-stone-200 dark:border-zinc-700 shadow-sm" alt="Exam resized preview" />
+              </div>
+              <a id="epDl" download="exam-photo.jpg" class="${BTN_PRIMARY} w-full">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Resized JPG
+              </a>
+            </div>
+          </div>`;
+
+        function toBlobAsync(canvas, quality) {
+          return new Promise(resolve => canvas.toBlob(b => resolve(b), 'image/jpeg', quality));
+        }
+
+        async function process() {
+          if (!srcImg) return;
+          const tw = Math.max(40, parseInt(el.querySelector('#epW').value, 10) || 200);
+          const th = Math.max(30, parseInt(el.querySelector('#epH').value, 10) || 230);
+          const maxBytes = Math.max(5, parseInt(el.querySelector('#epKB').value, 10) || 50) * 1024;
+          const cover = el.querySelector('#epFit').checked;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = tw;
+          canvas.height = th;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, tw, th);
+
+          const sr = srcImg.width / srcImg.height;
+          const tr = tw / th;
+          if (cover) {
+            let sx = 0, sy = 0, sw = srcImg.width, sh = srcImg.height;
+            if (sr > tr) {
+              sw = srcImg.height * tr;
+              sx = (srcImg.width - sw) / 2;
+            } else {
+              sh = srcImg.width / tr;
+              sy = (srcImg.height - sh) / 2;
+            }
+            ctx.drawImage(srcImg, sx, sy, sw, sh, 0, 0, tw, th);
+          } else {
+            let dw = tw, dh = th, dx = 0, dy = 0;
+            if (sr > tr) {
+              dh = tw / sr;
+              dy = (th - dh) / 2;
+            } else {
+              dw = th * sr;
+              dx = (tw - dw) / 2;
+            }
+            ctx.drawImage(srcImg, dx, dy, dw, dh);
+          }
+
+          let lo = 0.08, hi = 0.96, bestBlob = null;
+          for (let i = 0; i < 9; i++) {
+            const mid = (lo + hi) / 2;
+            const b = await toBlobAsync(canvas, mid);
+            if (!b) break;
+            if (b.size <= maxBytes) {
+              bestBlob = b;
+              lo = mid;
+            } else {
+              hi = mid;
+            }
+          }
+          if (!bestBlob) bestBlob = await toBlobAsync(canvas, 0.08);
+          if (!bestBlob) return;
+
+          if (lastUrl) URL.revokeObjectURL(lastUrl);
+          lastUrl = URL.createObjectURL(bestBlob);
+          el.querySelector('#epPreview').src = lastUrl;
+          const dl = el.querySelector('#epDl');
+          dl.href = lastUrl;
+          dl.download = `photo-${tw}x${th}-${Math.ceil(bestBlob.size / 1024)}kb.jpg`;
+          el.querySelector('#epOutStat').textContent = `${(bestBlob.size / 1024).toFixed(1)} KB · ${tw}×${th}px`;
+          el.querySelector('#epResult').classList.remove('hidden');
+        }
+
+        el.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+          const [w, h, kb] = btn.dataset.preset.split(',');
+          el.querySelector('#epW').value = w;
+          el.querySelector('#epH').value = h;
+          el.querySelector('#epKB').value = kb;
+          process();
+        }));
+
+        el.querySelector('#epFile').addEventListener('change', e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          origBytes = f.size;
+          el.querySelector('#epOrig').textContent = `${(origBytes / 1024).toFixed(1)} KB`;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img = new Image();
+            img.onload = () => { srcImg = img; process(); };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(f);
+        });
+
+        ['epW', 'epH', 'epKB', 'epFit'].forEach(id => {
+          el.querySelector('#' + id).addEventListener('input', process);
+          el.querySelector('#' + id).addEventListener('change', process);
+        });
+      },
+
+      // 16. Multi-Image to PDF
+      img2pdf(el) {
+        let pages = [];
+
+        el.innerHTML = `
+          <div class="space-y-4">
+            <label class="block border border-dashed border-stone-300 dark:border-zinc-700 rounded-2xl p-7 text-center cursor-pointer hover:border-teal-600 dark:hover:border-teal-400 transition">
+              <input id="pdfFiles" type="file" accept="image/*" multiple class="hidden" />
+              <i data-lucide="files" class="w-7 h-7 mx-auto text-stone-500 mb-2"></i>
+              <div class="text-sm font-semibold">Select 1 or More Photos</div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Combine notes, IDs, or receipts into one PDF directly on your device</div>
+            </label>
+
+            <div id="pdfControls" class="hidden space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">PDF File Name</label>
+                  <input id="pdfName" type="text" value="trove-document.pdf" class="${INPUT_CLS}" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Page Layout</label>
+                  <select id="pdfLayout" class="${INPUT_CLS}">
+                    <option value="a4" selected>A4 Portrait (Standard)</option>
+                    <option value="fit">Fit Page to Each Image</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="pdfList" class="space-y-2"></div>
+
+              <div class="flex flex-wrap gap-2">
+                <button id="pdfBuildBtn" class="${BTN_PRIMARY} flex-1"><i data-lucide="file-down" class="w-4 h-4"></i> Build &amp; Download PDF</button>
+                <button id="pdfClearBtn" class="${BTN_SECONDARY}">Clear All</button>
+              </div>
+            </div>
+          </div>`;
+
+        function renderList() {
+          const ctrl = el.querySelector('#pdfControls');
+          if (pages.length === 0) {
+            ctrl.classList.add('hidden');
+            return;
+          }
+          ctrl.classList.remove('hidden');
+          const list = el.querySelector('#pdfList');
+          list.innerHTML = pages.map((p, i) => `
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200 dark:border-zinc-700">
+              <img src="${p.dataUrl}" class="w-11 h-11 object-cover rounded-lg border border-stone-200 dark:border-zinc-700 shrink-0" alt="Page ${i + 1}" />
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-semibold truncate">Page ${i + 1} · ${escapeHtml(p.name)}</div>
+                <div class="font-mono text-[11px] text-stone-500">${p.w} × ${p.h} px</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button data-up="${i}" ${i === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-stone-500 hover:bg-stone-200 dark:hover:bg-zinc-700 disabled:opacity-30" aria-label="Move up"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+                <button data-dn="${i}" ${i === pages.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg text-stone-500 hover:bg-stone-200 dark:hover:bg-zinc-700 disabled:opacity-30" aria-label="Move down"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+                <button data-rm="${i}" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50" aria-label="Remove"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+            </div>`).join('');
+
+          list.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => {
+            const idx = Number(b.dataset.up);
+            if (idx > 0) { [pages[idx - 1], pages[idx]] = [pages[idx], pages[idx - 1]]; renderList(); }
+          }));
+          list.querySelectorAll('[data-dn]').forEach(b => b.addEventListener('click', () => {
+            const idx = Number(b.dataset.dn);
+            if (idx < pages.length - 1) { [pages[idx + 1], pages[idx]] = [pages[idx], pages[idx + 1]]; renderList(); }
+          }));
+          list.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => {
+            pages.splice(Number(b.dataset.rm), 1);
+            renderList();
+          }));
+          lucide.createIcons();
+        }
+
+        function imageToJpegBytes(dataUrl) {
+          return new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 1600;
+              let w = img.width, h = img.height;
+              if (w > maxSide || h > maxSide) {
+                const s = maxSide / Math.max(w, h);
+                w = Math.round(w * s);
+                h = Math.round(h * s);
+              }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const jpgUrl = c.toDataURL('image/jpeg', 0.85);
+              const b64 = jpgUrl.split(',')[1];
+              const bin = atob(b64);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              resolve({ bytes, w, h });
+            };
+            img.src = dataUrl;
+          });
+        }
+
+        function buildPdfBlob(jpgPages, layout) {
+          const enc = new TextEncoder();
+          const chunks = [];
+          const offsets = [0];
+          let pos = 0;
+
+          function pushStr(s) {
+            const b = enc.encode(s);
+            chunks.push(b);
+            pos += b.length;
+          }
+          function pushBytes(b) {
+            chunks.push(b);
+            pos += b.length;
+          }
+          function startObj(num) {
+            offsets[num] = pos;
+            pushStr(`${num} 0 obj\n`);
+          }
+
+          pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+          const n = jpgPages.length;
+          startObj(1);
+          pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+          const kids = jpgPages.map((_, i) => `${3 + 3 * i} 0 R`).join(' ');
+          startObj(2);
+          pushStr(`<< /Type /Pages /Count ${n} /Kids [${kids}] >>\nendobj\n`);
+
+          jpgPages.forEach((pg, i) => {
+            const pageObj = 3 + 3 * i;
+            const contObj = 4 + 3 * i;
+            const imgObj = 5 + 3 * i;
+
+            let pw, ph, drawW, drawH, drawX, drawY;
+            if (layout === 'a4') {
+              pw = 595.28; ph = 841.89;
+              const margin = 24;
+              const maxW = pw - margin * 2;
+              const maxH = ph - margin * 2;
+              const scale = Math.min(maxW / pg.w, maxH / pg.h);
+              drawW = pg.w * scale;
+              drawH = pg.h * scale;
+              drawX = (pw - drawW) / 2;
+              drawY = (ph - drawH) / 2;
+            } else {
+              pw = pg.w * 0.75; ph = pg.h * 0.75;
+              drawW = pw; drawH = ph; drawX = 0; drawY = 0;
+            }
+
+            startObj(pageObj);
+            pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw.toFixed(2)} ${ph.toFixed(2)}] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${contObj} 0 R >>\nendobj\n`);
+
+            const contentStr = `q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm /Im0 Do Q\n`;
+            startObj(contObj);
+            pushStr(`<< /Length ${contentStr.length} >>\nstream\n${contentStr}endstream\nendobj\n`);
+
+            startObj(imgObj);
+            pushStr(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+            pushBytes(pg.bytes);
+            pushStr('\nendstream\nendobj\n');
+          });
+
+          const totalObjs = 2 + 3 * n;
+          const xrefPos = pos;
+          pushStr(`xref\n0 ${totalObjs + 1}\n`);
+          pushStr('0000000000 65535 f \n');
+          for (let id = 1; id <= totalObjs; id++) {
+            pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+          }
+          pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+          return new Blob(chunks, { type: 'application/pdf' });
+        }
+
+        el.querySelector('#pdfFiles').addEventListener('change', e => {
+          const files = Array.from(e.target.files || []);
+          files.forEach(f => {
+            const reader = new FileReader();
+            reader.onload = ev => {
+              const img = new Image();
+              img.onload = () => {
+                pages.push({ id: Date.now() + Math.random(), name: f.name, dataUrl: ev.target.result, w: img.width, h: img.height });
+                renderList();
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(f);
+          });
+          e.target.value = '';
+        });
+
+        el.querySelector('#pdfBuildBtn').addEventListener('click', async () => {
+          if (pages.length === 0) return;
+          const layout = el.querySelector('#pdfLayout').value;
+          const rawName = el.querySelector('#pdfName').value.trim() || 'trove-document.pdf';
+          const fname = rawName.toLowerCase().endsWith('.pdf') ? rawName : rawName + '.pdf';
+          const jpgs = [];
+          for (const p of pages) jpgs.push(await imageToJpegBytes(p.dataUrl));
+          const blob = buildPdfBlob(jpgs, layout);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showToast(`PDF ready (${pages.length} page${pages.length > 1 ? 's' : ''})`);
+        });
+
+        el.querySelector('#pdfClearBtn').addEventListener('click', () => {
+          pages = [];
+          renderList();
+        });
+      },
+
+      // 17. Indian Cheque & Number-to-Words
+      numwords(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Enter Amount / Number (up to 99 Crore)</label>
+              <input id="nwInput" type="number" step="0.01" min="0" max="999999999.99" value="125450.50" class="${INPUT_CLS} font-mono text-lg font-bold" />
+            </div>
+
+            <div class="p-4 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-400">Bank Cheque Format (INR)</span>
+                <button id="nwCopyCheque" class="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline">Copy</button>
+              </div>
+              <div id="nwCheque" class="text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 leading-relaxed"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="${PANEL_CLS} space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-stone-500">Indian System (Lakh / Crore)</span>
+                  <button id="nwCopyIn" class="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline">Copy</button>
+                </div>
+                <div id="nwIn" class="text-sm font-medium leading-relaxed"></div>
+              </div>
+              <div class="${PANEL_CLS} space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-stone-500">International (Million)</span>
+                  <button id="nwCopyInt" class="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline">Copy</button>
+                </div>
+                <div id="nwInt" class="text-sm font-medium leading-relaxed"></div>
+              </div>
+            </div>
+          </div>`;
+
+        const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+          'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        function under1000(n) {
+          let s = '';
+          if (n >= 100) { s += ONES[Math.floor(n / 100)] + ' Hundred'; n %= 100; if (n) s += ' '; }
+          if (n >= 20) { s += TENS[Math.floor(n / 10)]; n %= 10; if (n) s += ' ' + ONES[n]; }
+          else if (n > 0) s += ONES[n];
+          return s;
+        }
+
+        function toIndian(num) {
+          if (num === 0) return 'Zero';
+          const parts = [];
+          const crore = Math.floor(num / 10000000); num %= 10000000;
+          const lakh = Math.floor(num / 100000); num %= 100000;
+          const thousand = Math.floor(num / 1000); num %= 1000;
+          if (crore) parts.push(under1000(crore) + ' Crore');
+          if (lakh) parts.push(under1000(lakh) + ' Lakh');
+          if (thousand) parts.push(under1000(thousand) + ' Thousand');
+          if (num) parts.push(under1000(num));
+          return parts.join(' ');
+        }
+
+        function toIntl(num) {
+          if (num === 0) return 'Zero';
+          const parts = [];
+          const mil = Math.floor(num / 1000000); num %= 1000000;
+          const tho = Math.floor(num / 1000); num %= 1000;
+          if (mil) parts.push(under1000(mil) + ' Million');
+          if (tho) parts.push(under1000(tho) + ' Thousand');
+          if (num) parts.push(under1000(num));
+          return parts.join(' ');
+        }
+
+        function update() {
+          const raw = parseFloat(el.querySelector('#nwInput').value);
+          if (!isFinite(raw) || raw < 0 || raw > 999999999.99) {
+            el.querySelector('#nwCheque').textContent = 'Enter a valid number between 0 and 99,99,99,999.99';
+            el.querySelector('#nwIn').textContent = '—';
+            el.querySelector('#nwInt').textContent = '—';
+            return;
+          }
+          const rupees = Math.floor(raw);
+          const paise = Math.round((raw - rupees) * 100);
+          const inWords = toIndian(rupees);
+          const intWords = toIntl(rupees);
+          let cheque = `${inWords} Rupee${rupees === 1 ? '' : 's'}`;
+          if (paise > 0) cheque += ` and ${under1000(paise)} Paise`;
+          cheque += ' Only';
+
+          el.querySelector('#nwCheque').textContent = cheque;
+          el.querySelector('#nwIn').textContent = paise > 0 ? `${inWords} point ${paise}` : inWords;
+          el.querySelector('#nwInt').textContent = paise > 0 ? `${intWords} point ${paise}` : intWords;
+        }
+
+        el.querySelector('#nwInput').addEventListener('input', update);
+        el.querySelector('#nwCopyCheque').addEventListener('click', () => copyText(el.querySelector('#nwCheque').textContent, 'Cheque words copied'));
+        el.querySelector('#nwCopyIn').addEventListener('click', () => copyText(el.querySelector('#nwIn').textContent));
+        el.querySelector('#nwCopyInt').addEventListener('click', () => copyText(el.querySelector('#nwInt').textContent));
+        update();
+      },
+
+      // 18. Group Bill Settler
+      billsplit(el) {
+        let members = [
+          { id: 1, name: 'Aarav', paid: 1200 },
+          { id: 2, name: 'Riya', paid: 450 },
+          { id: 3, name: 'Kabir', paid: 150 }
+        ];
+
+        el.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <div class="font-semibold text-sm">Who Paid What?</div>
+              <div id="bsRows" class="space-y-2"></div>
+              <button id="bsAdd" class="${BTN_SECONDARY} w-full"><i data-lucide="user-plus" class="w-4 h-4"></i> Add Person</button>
+            </div>
+            <div class="${PANEL_CLS} flex flex-col justify-between space-y-4">
+              <div>
+                <div class="grid grid-cols-2 gap-2 pb-3 border-b border-stone-200 dark:border-zinc-700 text-center">
+                  <div>
+                    <div class="text-[11px] text-stone-500">Total Spent</div>
+                    <div id="bsTotal" class="font-mono text-lg font-bold text-stone-900 dark:text-white">₹0</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] text-stone-500">Per Person</div>
+                    <div id="bsEach" class="font-mono text-lg font-bold text-teal-700 dark:text-teal-400">₹0</div>
+                  </div>
+                </div>
+                <div class="text-[11px] font-mono uppercase tracking-wider text-stone-500 mt-4 mb-2">Minimum Transfers</div>
+                <div id="bsPlan" class="space-y-2 text-sm"></div>
+              </div>
+              <button id="bsCopy" class="${BTN_PRIMARY} w-full"><i data-lucide="copy" class="w-4 h-4"></i> Copy Settlement Summary</button>
+            </div>
+          </div>`;
+
+        let lastSummary = '';
+
+        function calc() {
+          const valid = members.filter(m => m.name.trim());
+          const total = valid.reduce((s, m) => s + (Math.max(0, parseFloat(m.paid) || 0)), 0);
+          const each = valid.length ? total / valid.length : 0;
+
+          el.querySelector('#bsTotal').textContent = formatINR(total);
+          el.querySelector('#bsEach').textContent = formatINR(each);
+
+          const debtors = [];
+          const creditors = [];
+          valid.forEach(m => {
+            const bal = (parseFloat(m.paid) || 0) - each;
+            if (bal < -0.01) debtors.push({ name: m.name.trim(), amt: -bal });
+            else if (bal > 0.01) creditors.push({ name: m.name.trim(), amt: bal });
+          });
+
+          const transfers = [];
+          let i = 0, j = 0;
+          while (i < debtors.length && j < creditors.length) {
+            const pay = Math.min(debtors[i].amt, creditors[j].amt);
+            if (pay > 0.01) {
+              transfers.push({ from: debtors[i].name, to: creditors[j].name, amt: pay });
+            }
+            debtors[i].amt -= pay;
+            creditors[j].amt -= pay;
+            if (debtors[i].amt < 0.01) i++;
+            if (creditors[j].amt < 0.01) j++;
+          }
+
+          const plan = el.querySelector('#bsPlan');
+          if (transfers.length === 0) {
+            plan.innerHTML = `<div class="text-teal-700 dark:text-teal-400 font-medium">Everyone is already settled.</div>`;
+            lastSummary = `Total: ${formatINR(total)} (${formatINR(each)}/person). Everyone is settled.`;
+          } else {
+            plan.innerHTML = transfers.map(t => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700">
+                <span><strong>${escapeHtml(t.from)}</strong> → <strong>${escapeHtml(t.to)}</strong></span>
+                <span class="font-mono font-bold text-teal-700 dark:text-teal-400">${formatINR(t.amt)}</span>
+              </div>`).join('');
+            lastSummary = `Bill Split Summary\nTotal: ${formatINR(total)} | Per Person: ${formatINR(each)}\n\n` +
+              transfers.map(t => `• ${t.from} pays ${t.to}: ${formatINR(t.amt)}`).join('\n');
+          }
+        }
+
+        function renderRows() {
+          const wrap = el.querySelector('#bsRows');
+          wrap.innerHTML = members.map((m, idx) => `
+            <div class="flex gap-2 items-center">
+              <input data-idx="${idx}" data-f="name" value="${escapeHtml(m.name)}" placeholder="Name" class="${INPUT_CLS} flex-1" />
+              <input data-idx="${idx}" data-f="paid" type="number" min="0" value="${m.paid}" placeholder="₹ Paid" class="${INPUT_CLS} w-28 font-mono shrink-0" />
+              <button data-del="${idx}" class="p-2 rounded-xl text-stone-400 hover:text-rose-500" aria-label="Remove person"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>`).join('');
+
+          wrap.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+            const idx = Number(inp.dataset.idx);
+            members[idx][inp.dataset.f] = inp.value;
+            calc();
+          }));
+          wrap.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+            if (members.length <= 2) { showToast('Need at least 2 people'); return; }
+            members.splice(Number(btn.dataset.del), 1);
+            renderRows();
+          }));
+          calc();
+          lucide.createIcons();
+        }
+
+        el.querySelector('#bsAdd').addEventListener('click', () => {
+          members.push({ id: Date.now(), name: `Friend ${members.length + 1}`, paid: 0 });
+          renderRows();
+        });
+        el.querySelector('#bsCopy').addEventListener('click', () => copyText(lastSummary, 'Settlement summary copied'));
+        renderRows();
+      },
+
+      // 19. WhatsApp Direct Link
+      wadirect(el) {
+        el.innerHTML = `
+          <div class="max-w-lg space-y-4">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Country Code</label>
+                <input id="waCode" type="text" value="91" placeholder="91" class="${INPUT_CLS} font-mono" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Phone Number</label>
+                <input id="waPhone" type="tel" placeholder="9876543210" class="${INPUT_CLS} font-mono" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Pre-filled Message (Optional)</label>
+              <textarea id="waMsg" rows="3" placeholder="Hi! Reaching out regarding..." class="${INPUT_CLS}"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Shareable Link</label>
+              <input id="waLink" type="text" readonly class="${INPUT_CLS} font-mono text-xs text-teal-700 dark:text-teal-400" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a id="waOpen" href="#" target="_blank" rel="noopener noreferrer" class="${BTN_PRIMARY} flex-1">
+                <i data-lucide="external-link" class="w-4 h-4"></i> Open in WhatsApp
+              </a>
+              <button id="waCopy" class="${BTN_SECONDARY}"><i data-lucide="copy" class="w-4 h-4"></i> Copy Link</button>
+            </div>
+          </div>`;
+
+        function sync() {
+          const code = el.querySelector('#waCode').value.replace(/\D/g, '');
+          const phone = el.querySelector('#waPhone').value.replace(/\D/g, '');
+          const msg = el.querySelector('#waMsg').value.trim();
+          const full = code + phone;
+          const url = full ? `https://wa.me/${full}${msg ? '?text=' + encodeURIComponent(msg) : ''}` : '';
+          el.querySelector('#waLink').value = url || 'Enter a phone number above...';
+          const openBtn = el.querySelector('#waOpen');
+          if (url) {
+            openBtn.href = url;
+            openBtn.classList.remove('opacity-50', 'pointer-events-none');
+          } else {
+            openBtn.href = '#';
+            openBtn.classList.add('opacity-50', 'pointer-events-none');
+          }
+        }
+        el.querySelectorAll('input, textarea').forEach(i => i.addEventListener('input', sync));
+        el.querySelector('#waCopy').addEventListener('click', () => {
+          const v = el.querySelector('#waLink').value;
+          if (!v.startsWith('https://')) { showToast('Enter a valid phone number first'); return; }
+          copyText(v, 'WhatsApp link copied');
+        });
+        sync();
+      },
+
+      // 20. Text Compare (Diff)
+      textdiff(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Original Text</label>
+                <textarea id="dfA" rows="5" class="${INPUT_CLS} font-mono text-xs">Draft version one.
+Meeting is scheduled for Tuesday at 4 PM.
+Send notes after the call.</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Updated Text</label>
+                <textarea id="dfB" rows="5" class="${INPUT_CLS} font-mono text-xs">Draft version two.
+Meeting is scheduled for Wednesday at 4 PM.
+Send notes after the call.
+Include budget sheet.</textarea>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-stone-600 dark:text-stone-400">Line-by-Line Differences</span>
+              <span id="dfSummary" class="font-mono font-medium"></span>
+            </div>
+            <div id="dfOut" class="rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-950 p-3 font-mono text-xs space-y-1 overflow-x-auto"></div>
+          </div>`;
+
+        function compare() {
+          const a = el.querySelector('#dfA').value.split('\n');
+          const b = el.querySelector('#dfB').value.split('\n');
+          const m = a.length, n = b.length;
+          const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+          for (let i = m - 1; i >= 0; i--) {
+            for (let j = n - 1; j >= 0; j--) {
+              dp[i][j] = a[i] === b[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+            }
+          }
+          const rows = [];
+          let i = 0, j = 0, added = 0, removed = 0;
+          while (i < m && j < n) {
+            if (a[i] === b[j]) { rows.push({ t: 'eq', v: a[i] }); i++; j++; }
+            else if (dp[i + 1][j] >= dp[i][j + 1]) { rows.push({ t: 'del', v: a[i] }); removed++; i++; }
+            else { rows.push({ t: 'add', v: b[j] }); added++; j++; }
+          }
+          while (i < m) { rows.push({ t: 'del', v: a[i++] }); removed++; }
+          while (j < n) { rows.push({ t: 'add', v: b[j++] }); added++; }
+
+          el.querySelector('#dfSummary').innerHTML = `<span class="text-teal-700 dark:text-teal-400">+${added} added</span> · <span class="text-rose-600 dark:text-rose-400">-${removed} removed</span>`;
+          el.querySelector('#dfOut').innerHTML = rows.map(r => {
+            if (r.t === 'add') return `<div class="px-2 py-0.5 rounded bg-teal-100/80 dark:bg-teal-950/70 text-teal-900 dark:text-teal-200">+ ${escapeHtml(r.v)}</div>`;
+            if (r.t === 'del') return `<div class="px-2 py-0.5 rounded bg-rose-100/80 dark:bg-rose-950/70 text-rose-900 dark:text-rose-200">- ${escapeHtml(r.v)}</div>`;
+            return `<div class="px-2 py-0.5 text-stone-600 dark:text-stone-400">  ${escapeHtml(r.v)}</div>`;
+          }).join('');
+        }
+        el.querySelector('#dfA').addEventListener('input', compare);
+        el.querySelector('#dfB').addEventListener('input', compare);
+        compare();
+      }
+    };
+
+    // Init
+    renderCategoryChips();
+    renderToolsGrid();
+  </script>
+</body>
+</html>
